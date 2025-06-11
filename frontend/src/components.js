@@ -1215,7 +1215,7 @@ export const SimXAdminPanel = ({
                   </div>
                 </div>
                 <button
-                  onClick={() => setIsVisible(false)}
+                  onClick={onClose}
                   className="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center hover:bg-white/30 transition-colors"
                 >
                   <X className="w-6 h-6" />
