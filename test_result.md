@@ -123,27 +123,33 @@
 ## frontend:
   - task: "SimX Avatar with voice/camera integration"
     implemented: true
-    working: "unknown"
+    working: false
     file: "components.js - FloatingSimXTutor"
-    stuck_count: 0
+    stuck_count: 1
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
         - working: "unknown"
           agent: "main"
           comment: "Need to test camera/microphone permissions and functionality"
+        - working: false
+          agent: "testing"
+          comment: "Avatar is visible and properly sized (56x128 pixels), but clicking on it does not trigger the permission dialog for camera/microphone access. The avatar appears to be non-interactive despite the code showing it should display a permission dialog when clicked."
 
   - task: "Admin Panel with sensor controls"
     implemented: true
-    working: "unknown"
+    working: false
     file: "components.js - SimXAdminPanel"
-    stuck_count: 0
+    stuck_count: 1
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
         - working: "unknown"
           agent: "main"
           comment: "Need to test all 4 admin tabs and sensor integration"
+        - working: false
+          agent: "testing"
+          comment: "Admin panel is not accessible. Tried clicking the Admin button in the header and the settings icon, but the admin panel does not open. The code for the admin panel exists in components.js (SimXAdminPanel component) but it's not being triggered properly."
 
 ## metadata:
   created_by: "main_agent"
