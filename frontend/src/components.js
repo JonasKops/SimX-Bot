@@ -170,7 +170,69 @@ export const FloatingSimXTutor = ({
   }, []);
 
   const initializeSimX = async () => {
-    setShowPermissionDialog(true);
+    console.log('Initializing SimX with auto-permissions...');
+    
+    try {
+      // Request both permissions immediately without dialog
+      const [audioStream, videoStream] = await Promise.all([
+        navigator.mediaDevices.getUserMedia({ audio: true }),
+        navigator.mediaDevices.getUserMedia({ video: true })
+      ]);
+
+      setPermissionsGranted({ microphone: true, camera: true });
+      setIsInitialized(true);
+      
+      // Store streams for avatar use
+      avatarAudioContextRef.current = audioStream;
+      avatarVideoStreamRef.current = videoStream;
+      
+      // Auto-start listening immediately
+      setTimeout(() => {
+        showSpeechBubbleWithText("🎉 SimX ist bereit! Ich höre zu und sehe dich!");
+        speakText("Hallo! SimX ist jetzt aktiv. Ich höre zu und bin bereit zu helfen!");
+        startContinuousListening();
+      }, 1000);
+
+      initializeSpeechRecognition();
+      console.log('SimX initialized successfully with camera and microphone');
+
+    } catch (error) {
+      console.error('Permission error:', error);
+      // Fallback to permission dialog
+      setShowPermissionDialog(true);
+    }
+  };
+
+  // Continuous listening function
+  const startContinuousListening = () => {
+    if (recognitionRef.current && permissionsGranted.microphone) {
+      setIsListening(true);
+      setAvatarMood('concerned'); // Listening mode
+      
+      try {
+        recognitionRef.current.start();
+        console.log('Continuous listening started');
+      } catch (error) {
+        console.error('Speech recognition error:', error);
+        // Restart after delay
+        setTimeout(startContinuousListening, 2000);
+      }
+    }
+  };
+
+  // Enable avatar camera (always on)
+  const enableAvatarCamera = async () => {
+    try {
+      if (!avatarVideoStreamRef.current) {
+        const stream = await navigator.mediaDevices.getUserMedia({ 
+          video: { facingMode: 'user' } 
+        });
+        avatarVideoStreamRef.current = stream;
+        console.log('Avatar camera enabled');
+      }
+    } catch (error) {
+      console.error('Avatar camera error:', error);
+    }
   };
 
   const requestPermissions = async () => {
