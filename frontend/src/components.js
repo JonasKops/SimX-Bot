@@ -814,6 +814,27 @@ export const SimXAdminPanel = ({
     }
   };
 
+  // Audio Recording Funktionen
+  const startAudioRecording = () => {
+    if (sensorData.microphone.status === 'active') {
+      // Simulate voice command detection
+      const commands = ["Hallo SimX", "Test Audio", "Kamera aktivieren", "Foto machen"];
+      const randomCommand = commands[Math.floor(Math.random() * commands.length)];
+      setLastVoiceCommand(randomCommand);
+      
+      // Visual feedback
+      setSensorData(prev => ({
+        ...prev,
+        microphone: { 
+          ...prev.microphone, 
+          lastRecording: new Date().toLocaleTimeString(),
+          peak: Math.max(prev.microphone.peak, prev.microphone.level),
+          average: Math.round((prev.microphone.average + prev.microphone.level) / 2)
+        }
+      }));
+    }
+  };
+
   const tabs = [
     { id: 'overview', name: 'Overview', icon: <Monitor className="w-5 h-5" /> },
     { id: 'sensors', name: 'Sensoren', icon: <Smartphone className="w-5 h-5" /> },
