@@ -1182,7 +1182,7 @@ export const SimXAdminPanel = ({
         className="fixed bottom-6 left-6 z-50 bg-gray-800 text-white p-4 rounded-full shadow-2xl hover:bg-gray-700 transition-all border-2 border-white/20"
         whileHover={{ scale: 1.1 }}
         whileTap={{ scale: 0.9 }}
-        onClick={() => setIsVisible(true)}
+        onClick={() => onClose()}
       >
         <Settings className="w-6 h-6" />
       </motion.button>
