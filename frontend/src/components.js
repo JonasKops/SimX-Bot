@@ -582,16 +582,19 @@ export const SimXAdminPanel = ({
   });
   
   const [sensorData, setSensorData] = useState({
-    microphone: { status: 'inactive', level: 0, permission: false },
+    microphone: { status: 'inactive', level: 0, permission: false, peak: 0, average: 0 },
     camera: { status: 'inactive', fps: 0, permission: false },
     motion: { x: 0, y: 0, z: 0, status: 'inactive' }
   });
   const [cameraStream, setCameraStream] = useState(null);
   const [capturedPhoto, setCapturedPhoto] = useState(null);
   const [photoAnalysis, setPhotoAnalysis] = useState(null);
+  const [lastVoiceCommand, setLastVoiceCommand] = useState('');
   const [apiKey, setApiKey] = useState('');
   const videoRef = useRef(null);
   const canvasRef = useRef(null);
+  const audioContextRef = useRef(null);
+  const analyserRef = useRef(null);
 
   // Update local settings when props change
   useEffect(() => {
