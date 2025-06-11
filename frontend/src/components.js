@@ -895,11 +895,11 @@ export const SimXAdminPanel = ({
         return (
           <div className="space-y-6">
             <div className="bg-white p-6 rounded-xl border">
-              <h3 className="font-semibold text-gray-800 mb-4">🎤 Mikrofon Control</h3>
+              <h3 className="font-semibold text-gray-800 mb-4">🎤 Mikrofon Control & Audio-Recording</h3>
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <div>
-                    <label className="font-medium text-gray-700">Voice Recognition</label>
+                    <label className="font-medium text-gray-700">Voice Recognition & Audio Recording</label>
                     <p className="text-sm text-gray-500">
                       Status: <span className={`font-medium ${sensorData.microphone.status === 'active' ? 'text-green-600' : 'text-gray-500'}`}>
                         {sensorData.microphone.status}
@@ -907,33 +907,79 @@ export const SimXAdminPanel = ({
                       Berechtigung: {sensorData.microphone.permission ? '✅' : '❌'}
                     </p>
                   </div>
-                  <button
-                    onClick={toggleMicrophone}
-                    className={`px-6 py-3 rounded-lg font-medium transition-all ${
-                      sensorData.microphone.status === 'active'
-                        ? 'bg-red-500 text-white hover:bg-red-600'
-                        : 'bg-green-500 text-white hover:bg-green-600'
-                    }`}
-                  >
-                    {sensorData.microphone.status === 'active' ? 'Stop Test' : 'Start Test'}
-                  </button>
+                  <div className="flex space-x-2">
+                    <button
+                      onClick={toggleMicrophone}
+                      className={`px-4 py-2 rounded-lg font-medium transition-all ${
+                        sensorData.microphone.status === 'active'
+                          ? 'bg-red-500 text-white hover:bg-red-600'
+                          : 'bg-green-500 text-white hover:bg-green-600'
+                      }`}
+                    >
+                      {sensorData.microphone.status === 'active' ? 'Stop Test' : 'Start Test'}
+                    </button>
+                    {sensorData.microphone.status === 'active' && (
+                      <button
+                        onClick={startAudioRecording}
+                        className="px-4 py-2 bg-purple-500 text-white rounded-lg hover:bg-purple-600 font-medium transition-all flex items-center space-x-2"
+                      >
+                        <Mic className="w-4 h-4" />
+                        <span>Record</span>
+                      </button>
+                    )}
+                  </div>
                 </div>
                 
                 {sensorData.microphone.status === 'active' && (
                   <div className="mt-4 p-4 bg-green-50 rounded-lg">
-                    <div className="flex items-center space-x-3">
+                    {/* Audio Level Visualization */}
+                    <div className="flex items-center space-x-3 mb-4">
                       <span className="text-sm text-green-700 font-medium">Audio Level:</span>
-                      <div className="flex-1 bg-green-200 rounded-full h-4">
+                      <div className="flex-1 bg-green-200 rounded-full h-6 relative overflow-hidden">
                         <motion.div 
-                          className="bg-green-600 h-4 rounded-full transition-all duration-100"
+                          className="bg-gradient-to-r from-green-400 to-green-600 h-6 rounded-full transition-all duration-100 flex items-center justify-end pr-2"
                           style={{ width: `${sensorData.microphone.level}%` }}
-                        />
+                        >
+                          {sensorData.microphone.level > 30 && (
+                            <Volume2 className="w-4 h-4 text-white" />
+                          )}
+                        </motion.div>
+                        {/* Volume bars visualization */}
+                        <div className="absolute inset-0 flex items-center justify-center space-x-1">
+                          {[...Array(10)].map((_, i) => (
+                            <div
+                              key={i}
+                              className={`w-1 h-4 rounded-full transition-all duration-100 ${
+                                (sensorData.microphone.level / 10) > i 
+                                  ? 'bg-white/80' 
+                                  : 'bg-green-300/50'
+                              }`}
+                            />
+                          ))}
+                        </div>
                       </div>
-                      <span className="text-sm text-green-700 font-bold w-12">
+                      <span className="text-sm text-green-700 font-bold w-16 text-right">
                         {Math.round(sensorData.microphone.level)}%
                       </span>
                     </div>
-                    <p className="text-sm text-green-600 mt-2">🎤 Sprechen Sie ins Mikrofon - Test läuft 10 Sekunden</p>
+                    
+                    {/* Voice Commands Detection */}
+                    <div className="grid grid-cols-2 gap-4 mb-4">
+                      <div className="bg-blue-50 p-3 rounded-lg">
+                        <h4 className="font-medium text-blue-800 mb-1">🗣️ Voice Commands</h4>
+                        <p className="text-sm text-blue-600">Sage "Hallo SimX" oder "Test Audio"</p>
+                        {lastVoiceCommand && (
+                          <p className="text-xs text-blue-500 mt-1">Zuletzt: "{lastVoiceCommand}"</p>
+                        )}
+                      </div>
+                      <div className="bg-purple-50 p-3 rounded-lg">
+                        <h4 className="font-medium text-purple-800 mb-1">📊 Audio Stats</h4>
+                        <p className="text-sm text-purple-600">Peak: {sensorData.microphone.peak || 0}%</p>
+                        <p className="text-sm text-purple-600">Avg: {sensorData.microphone.average || 0}%</p>
+                      </div>
+                    </div>
+                    
+                    <p className="text-sm text-green-600 text-center">🎤 Sprechen Sie ins Mikrofon - Test läuft 10 Sekunden</p>
                   </div>
                 )}
               </div>
