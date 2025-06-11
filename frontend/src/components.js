@@ -544,11 +544,11 @@ export const FloatingSimXTutor = ({
           {getAvatarBody()}
           
           {/* Schatten */}
-          <div className="w-10 h-2 bg-black/20 rounded-full blur-sm mt-1"></div>
+          <div className="w-14 h-3 bg-black/20 rounded-full blur-sm mt-1"></div>
           
           {/* Interaktions-Button */}
           <motion.button
-            className={`absolute -bottom-8 left-1/2 transform -translate-x-1/2 w-6 h-6 rounded-full shadow-lg transition-all text-xs ${
+            className={`absolute -bottom-10 left-1/2 transform -translate-x-1/2 w-8 h-8 rounded-full shadow-lg transition-all text-sm ${
               !isInitialized 
                 ? 'bg-green-500 hover:bg-green-600 text-white' 
                 : isListening 
@@ -560,24 +560,24 @@ export const FloatingSimXTutor = ({
             onClick={startListening}
           >
             {!isInitialized ? (
-              <Power className="w-3 h-3 mx-auto" />
+              <Power className="w-4 h-4 mx-auto" />
             ) : isListening ? (
-              <MicOff className="w-3 h-3 mx-auto" />
+              <MicOff className="w-4 h-4 mx-auto" />
             ) : (
-              <Mic className="w-3 h-3 mx-auto" />
+              <Mic className="w-4 h-4 mx-auto" />
             )}
           </motion.button>
           
           {/* Drag Handle */}
           <motion.div
-            className="absolute -top-2 -right-2 w-4 h-4 bg-gray-600 text-white rounded-full flex items-center justify-center cursor-move opacity-60 hover:opacity-100 transition-opacity"
+            className="absolute -top-3 -right-3 w-6 h-6 bg-gray-600 text-white rounded-full flex items-center justify-center cursor-move opacity-60 hover:opacity-100 transition-opacity"
             whileHover={{ scale: 1.2 }}
             onPointerDown={(e) => {
               e.stopPropagation();
               dragControls.start(e);
             }}
           >
-            <Move className="w-2 h-2" />
+            <Move className="w-3 h-3" />
           </motion.div>
         </div>
       </motion.div>
