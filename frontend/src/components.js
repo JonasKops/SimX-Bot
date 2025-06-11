@@ -753,6 +753,64 @@ export const SimXAdminPanel = ({
     }
   };
 
+  // Foto-Aufnahme Funktionen
+  const capturePhoto = () => {
+    if (videoRef.current && cameraStream) {
+      const canvas = document.createElement('canvas');
+      const video = videoRef.current;
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(video, 0, 0);
+      
+      const photoDataUrl = canvas.toDataURL('image/jpeg', 0.8);
+      setCapturedPhoto(photoDataUrl);
+      
+      // Visual feedback
+      setSensorData(prev => ({
+        ...prev,
+        camera: { ...prev.camera, lastCapture: new Date().toLocaleTimeString() }
+      }));
+    }
+  };
+
+  const savePhoto = () => {
+    if (capturedPhoto) {
+      const link = document.createElement('a');
+      link.download = `simx-photo-${new Date().toISOString().slice(0, 19).replace(/:/g, '-')}.jpg`;
+      link.href = capturedPhoto;
+      link.click();
+    }
+  };
+
+  const analyzePhoto = async () => {
+    if (capturedPhoto) {
+      // Simulate photo analysis (in real app, would call AI service)
+      setPhotoAnalysis(null); // Clear previous analysis
+      
+      // Show loading state
+      const loadingAnalysis = {
+        objects: "Analysiere...",
+        faces: "Analysiere...",
+        quality: "Analysiere...",
+        brightness: "Analysiere..."
+      };
+      setPhotoAnalysis(loadingAnalysis);
+      
+      // Simulate analysis delay
+      setTimeout(() => {
+        const mockAnalysis = {
+          objects: ["Person", "Schreibtisch", "Bildschirm", "Bücher"].slice(0, Math.floor(Math.random() * 4) + 1).join(", "),
+          faces: Math.floor(Math.random() * 3) + " erkannt",
+          quality: ["Sehr gut", "Gut", "Mittel"][Math.floor(Math.random() * 3)],
+          brightness: ["Optimal", "Zu hell", "Zu dunkel"][Math.floor(Math.random() * 3)]
+        };
+        setPhotoAnalysis(mockAnalysis);
+      }, 2000);
+    }
+  };
+
   const tabs = [
     { id: 'overview', name: 'Overview', icon: <Monitor className="w-5 h-5" /> },
     { id: 'sensors', name: 'Sensoren', icon: <Smartphone className="w-5 h-5" /> },
