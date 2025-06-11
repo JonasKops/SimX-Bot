@@ -992,11 +992,11 @@ export const SimXAdminPanel = ({
                     max="15000"
                     step="1000"
                     value={settings.speechBubbleTimeout}
-                    onChange={(e) => setSettings({...settings, speechBubbleTimeout: parseInt(e.target.value)})}
+                    onChange={(e) => updateSettings({...localSettings, speechBubbleTimeout: parseInt(e.target.value)})}
                     className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
                   />
                   <div className="text-sm text-gray-600 mt-1">
-                    {settings.speechBubbleTimeout / 1000} Sekunden
+                    {localSettings.speechBubbleTimeout / 1000} Sekunden
                   </div>
                 </div>
                 
@@ -1007,12 +1007,12 @@ export const SimXAdminPanel = ({
                     min="1000"
                     max="6000"
                     step="500"
-                    value={settings.blinkFrequency}
-                    onChange={(e) => setSettings({...settings, blinkFrequency: parseInt(e.target.value)})}
+                    value={localSettings.blinkFrequency}
+                    onChange={(e) => updateSettings({...localSettings, blinkFrequency: parseInt(e.target.value)})}
                     className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
                   />
                   <div className="text-sm text-gray-600 mt-1">
-                    Alle {settings.blinkFrequency / 1000} Sekunden
+                    Alle {localSettings.blinkFrequency / 1000} Sekunden
                   </div>
                 </div>
                 
@@ -1023,20 +1023,20 @@ export const SimXAdminPanel = ({
                     min="0.5"
                     max="2.0"
                     step="0.1"
-                    value={settings.voiceSpeed}
-                    onChange={(e) => setSettings({...settings, voiceSpeed: parseFloat(e.target.value)})}
+                    value={localSettings.voiceSpeed}
+                    onChange={(e) => updateSettings({...localSettings, voiceSpeed: parseFloat(e.target.value)})}
                     className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
                   />
                   <div className="text-sm text-gray-600 mt-1">
-                    {settings.voiceSpeed}x Geschwindigkeit
+                    {localSettings.voiceSpeed}x Geschwindigkeit
                   </div>
                 </div>
                 
                 <div>
                   <label className="font-medium text-gray-700 block mb-3">Sprachblasen Position</label>
                   <select
-                    value={settings.speechBubblePosition}
-                    onChange={(e) => setSettings({...settings, speechBubblePosition: e.target.value})}
+                    value={localSettings.speechBubblePosition}
+                    onChange={(e) => updateSettings({...localSettings, speechBubblePosition: e.target.value})}
                     className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
                   >
                     <option value="right">Rechts vom Avatar</option>
