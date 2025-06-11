@@ -1127,10 +1127,7 @@ export const SimXAdminPanel = ({
           });
         }
       }, 3000);
-    }
-  };
-    }
-  };
+  }
 
   // Audio Recording Funktionen
   const startAudioRecording = () => {
