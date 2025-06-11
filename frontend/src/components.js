@@ -702,7 +702,7 @@ export const SimXAdminPanel = ({
 
   // Motion Sensors
   useEffect(() => {
-    if (settings.motionSensors) {
+    if (localSettings.motionSensors) {
       const handleMotion = (event) => {
         setSensorData(prev => ({
           ...prev,
@@ -730,7 +730,7 @@ export const SimXAdminPanel = ({
         };
       }
     }
-  }, [settings.motionSensors]);
+  }, [localSettings.motionSensors]);
 
   const connectChatGPT = () => {
     if (apiKey.trim()) {
