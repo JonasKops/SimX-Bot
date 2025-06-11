@@ -734,7 +734,7 @@ export const SimXAdminPanel = ({
 
   const connectChatGPT = () => {
     if (apiKey.trim()) {
-      setSettings(prev => ({ ...prev, chatGPTConnected: true }));
+      updateSettings({ ...localSettings, chatGPTConnected: true });
       alert('✅ ChatGPT erfolgreich verbunden!');
     } else {
       alert('❌ Bitte geben Sie einen gültigen API Key ein.');
