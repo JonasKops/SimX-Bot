@@ -101,9 +101,9 @@ export const FloatingSimXTutor = ({
   const recognitionRef = useRef(null);
   const speechTimeoutRef = useRef(null);
 
-  // Boundary Check
+  // Boundary Check für größeren Avatar
   const keepInBounds = (newPosition) => {
-    const avatarSize = 100;
+    const avatarSize = 140; // Increased for larger avatar
     const margin = 10;
     
     return {
