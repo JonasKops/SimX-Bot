@@ -550,10 +550,14 @@ export const FloatingSimXTutor = ({
 };
 
 // SimX Admin Panel - Komplett funktionsfähig
-export const SimXAdminPanel = () => {
-  const [isVisible, setIsVisible] = useState(false);
+export const SimXAdminPanel = ({ 
+  isVisible, 
+  onClose, 
+  settings, 
+  onSettingsChange 
+}) => {
   const [activeTab, setActiveTab] = useState('overview');
-  const [settings, setSettings] = useState({
+  const [localSettings, setLocalSettings] = useState(settings || {
     voiceEnabled: true,
     cameraEnabled: true,
     motionSensors: true,
@@ -567,6 +571,7 @@ export const SimXAdminPanel = () => {
     speechBubblePosition: 'right',
     autoStart: false
   });
+  
   const [sensorData, setSensorData] = useState({
     microphone: { status: 'inactive', level: 0, permission: false },
     camera: { status: 'inactive', fps: 0, permission: false },
@@ -575,6 +580,35 @@ export const SimXAdminPanel = () => {
   const [cameraStream, setCameraStream] = useState(null);
   const [apiKey, setApiKey] = useState('');
   const videoRef = useRef(null);
+
+  // Update local settings when props change
+  useEffect(() => {
+    if (settings) {
+      setLocalSettings(settings);
+    }
+  }, [settings]);
+
+  // Update parent settings when local settings change
+  const updateSettings = (newSettings) => {
+    setLocalSettings(newSettings);
+    onSettingsChange?.(newSettings);
+    // Save to localStorage
+    localStorage.setItem('simx_settings', JSON.stringify(newSettings));
+  };
+
+  // Load settings from localStorage on mount
+  useEffect(() => {
+    const savedSettings = localStorage.getItem('simx_settings');
+    if (savedSettings) {
+      try {
+        const parsed = JSON.parse(savedSettings);
+        setLocalSettings({ ...localSettings, ...parsed });
+        onSettingsChange?.({ ...localSettings, ...parsed });
+      } catch (error) {
+        console.error('Error loading saved settings:', error);
+      }
+    }
+  }, []);
 
   // Mikrofon-Test
   const toggleMicrophone = async () => {
