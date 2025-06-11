@@ -1177,16 +1177,6 @@ export const SimXAdminPanel = ({
 
   return (
     <>
-      {/* Admin Toggle Button - Fixed und sichtbar */}
-      <motion.button
-        className="fixed bottom-6 left-6 z-50 bg-gray-800 text-white p-4 rounded-full shadow-2xl hover:bg-gray-700 transition-all border-2 border-white/20"
-        whileHover={{ scale: 1.1 }}
-        whileTap={{ scale: 0.9 }}
-        onClick={() => onClose()}
-      >
-        <Settings className="w-6 h-6" />
-      </motion.button>
-
       {/* Admin Panel Modal */}
       <AnimatePresence>
         {isVisible && (
