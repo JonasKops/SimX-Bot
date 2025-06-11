@@ -96,10 +96,38 @@ export const FloatingSimXTutor = ({
     camera: false,
     microphone: false
   });
+  const [alwaysListening, setAlwaysListening] = useState(true); // Avatar always listening
+  const [cameraAlwaysOn, setCameraAlwaysOn] = useState(true); // Camera always on
   
   const dragControls = useDragControls();
   const recognitionRef = useRef(null);
   const speechTimeoutRef = useRef(null);
+  const avatarAudioContextRef = useRef(null);
+  const avatarVideoStreamRef = useRef(null);
+
+  // Auto-initialize avatar with permissions on mount
+  useEffect(() => {
+    if (settings.autoStart || alwaysListening) {
+      const autoInit = async () => {
+        await initializeSimX();
+      };
+      autoInit();
+    }
+  }, [settings.autoStart, alwaysListening]);
+
+  // Auto-start listening when initialized
+  useEffect(() => {
+    if (isInitialized && alwaysListening && !isListening) {
+      startListening();
+    }
+  }, [isInitialized, alwaysListening]);
+
+  // Keep camera always on when enabled
+  useEffect(() => {
+    if (isInitialized && cameraAlwaysOn && !avatarVideoStreamRef.current) {
+      enableAvatarCamera();
+    }
+  }, [isInitialized, cameraAlwaysOn]);
 
   // Boundary Check für größeren Avatar
   const keepInBounds = (newPosition) => {
