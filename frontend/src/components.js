@@ -879,11 +879,11 @@ export const SimXAdminPanel = ({
             </div>
 
             <div className="bg-white p-6 rounded-xl border">
-              <h3 className="font-semibold text-gray-800 mb-4">📷 Kamera Control</h3>
+              <h3 className="font-semibold text-gray-800 mb-4">📷 Kamera Control & Foto-Aufnahme</h3>
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <div>
-                    <label className="font-medium text-gray-700">Camera Vision</label>
+                    <label className="font-medium text-gray-700">Camera Vision & Photo Capture</label>
                     <p className="text-sm text-gray-500">
                       Status: <span className={`font-medium ${sensorData.camera.status === 'active' ? 'text-green-600' : 'text-gray-500'}`}>
                         {sensorData.camera.status}
@@ -891,29 +891,85 @@ export const SimXAdminPanel = ({
                       Berechtigung: {sensorData.camera.permission ? '✅' : '❌'}
                     </p>
                   </div>
-                  <button
-                    onClick={toggleCamera}
-                    className={`px-6 py-3 rounded-lg font-medium transition-all ${
-                      sensorData.camera.status === 'active'
-                        ? 'bg-red-500 text-white hover:bg-red-600'
-                        : 'bg-blue-500 text-white hover:bg-blue-600'
-                    }`}
-                  >
-                    {sensorData.camera.status === 'active' ? 'Stop Camera' : 'Start Camera'}
-                  </button>
+                  <div className="flex space-x-2">
+                    <button
+                      onClick={toggleCamera}
+                      className={`px-4 py-2 rounded-lg font-medium transition-all ${
+                        sensorData.camera.status === 'active'
+                          ? 'bg-red-500 text-white hover:bg-red-600'
+                          : 'bg-blue-500 text-white hover:bg-blue-600'
+                      }`}
+                    >
+                      {sensorData.camera.status === 'active' ? 'Stop Camera' : 'Start Camera'}
+                    </button>
+                    {sensorData.camera.status === 'active' && (
+                      <button
+                        onClick={capturePhoto}
+                        className="px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 font-medium transition-all flex items-center space-x-2"
+                      >
+                        <Camera className="w-4 h-4" />
+                        <span>Foto</span>
+                      </button>
+                    )}
+                  </div>
                 </div>
                 
                 {cameraStream && (
                   <div className="mt-4 p-4 bg-blue-50 rounded-lg">
-                    <video
-                      ref={videoRef}
-                      autoPlay
-                      muted
-                      className="w-full max-w-sm h-48 bg-black rounded-lg border-2 border-blue-300 mx-auto"
-                    />
-                    <p className="text-sm text-blue-600 mt-3 text-center">
-                      ✅ Live Feed aktiv - {sensorData.camera.fps} FPS
-                    </p>
+                    <div className="flex space-x-4">
+                      {/* Live Camera Feed */}
+                      <div className="flex-1">
+                        <h4 className="font-medium text-blue-800 mb-2">📹 Live Feed</h4>
+                        <video
+                          ref={videoRef}
+                          autoPlay
+                          muted
+                          className="w-full max-w-sm h-48 bg-black rounded-lg border-2 border-blue-300"
+                        />
+                        <p className="text-sm text-blue-600 mt-2 text-center">
+                          ✅ Live Feed aktiv - {sensorData.camera.fps} FPS
+                        </p>
+                      </div>
+                      
+                      {/* Photo Capture Area */}
+                      {capturedPhoto && (
+                        <div className="flex-1">
+                          <h4 className="font-medium text-green-800 mb-2">📸 Aufgenommenes Foto</h4>
+                          <img 
+                            src={capturedPhoto} 
+                            alt="Captured" 
+                            className="w-full max-w-sm h-48 object-cover rounded-lg border-2 border-green-300"
+                          />
+                          <div className="flex space-x-2 mt-2">
+                            <button
+                              onClick={savePhoto}
+                              className="flex-1 px-3 py-2 bg-green-500 text-white rounded text-sm hover:bg-green-600 transition-colors"
+                            >
+                              💾 Speichern
+                            </button>
+                            <button
+                              onClick={analyzePhoto}
+                              className="flex-1 px-3 py-2 bg-purple-500 text-white rounded text-sm hover:bg-purple-600 transition-colors"
+                            >
+                              🔍 Analysieren
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                    
+                    {/* Photo Analysis Results */}
+                    {photoAnalysis && (
+                      <div className="mt-4 p-3 bg-purple-50 rounded-lg">
+                        <h4 className="font-medium text-purple-800 mb-2">🔍 Foto-Analyse</h4>
+                        <div className="text-sm text-purple-700">
+                          <p><strong>Erkannte Objekte:</strong> {photoAnalysis.objects}</p>
+                          <p><strong>Personen:</strong> {photoAnalysis.faces}</p>
+                          <p><strong>Bildqualität:</strong> {photoAnalysis.quality}</p>
+                          <p><strong>Helligkeit:</strong> {photoAnalysis.brightness}</p>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
