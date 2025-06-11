@@ -1122,6 +1122,118 @@ export const SimXAdminPanel = ({
       case 'sensors':
         return (
           <div className="space-y-6">
+            {/* Real-time Sensor Status Dashboard */}
+            <div className="bg-gradient-to-r from-blue-50 to-purple-50 p-6 rounded-xl border-2 border-blue-200">
+              <h3 className="font-semibold text-gray-800 mb-4 flex items-center">
+                <Activity className="w-5 h-5 mr-2 text-blue-600" />
+                🔴 Live Sensor Dashboard
+              </h3>
+              <div className="grid md:grid-cols-3 gap-4">
+                {/* Microphone Status */}
+                <div className={`p-4 rounded-lg border-2 transition-all ${
+                  sensorData.microphone.status === 'active' 
+                    ? 'bg-green-100 border-green-300' 
+                    : 'bg-gray-100 border-gray-300'
+                }`}>
+                  <div className="flex items-center justify-between mb-2">
+                    <Mic className={`w-6 h-6 ${
+                      sensorData.microphone.status === 'active' ? 'text-green-600' : 'text-gray-500'
+                    }`} />
+                    <span className={`text-sm font-bold ${
+                      sensorData.microphone.status === 'active' ? 'text-green-600' : 'text-gray-500'
+                    }`}>
+                      {sensorData.microphone.status === 'active' ? '🟢 AKTIV' : '🔴 INAKTIV'}
+                    </span>
+                  </div>
+                  <p className="text-sm text-gray-600 mb-1">
+                    Level: <strong>{sensorData.microphone.level || 0}%</strong>
+                  </p>
+                  <p className="text-sm text-gray-600 mb-1">
+                    Peak: <strong>{sensorData.microphone.peak || 0}%</strong>
+                  </p>
+                  <p className="text-sm text-gray-600">
+                    Avg: <strong>{sensorData.microphone.average || 0}%</strong>
+                  </p>
+                  {sensorData.microphone.lastUpdate && (
+                    <p className="text-xs text-gray-500 mt-1">
+                      Update: {sensorData.microphone.lastUpdate}
+                    </p>
+                  )}
+                  {sensorData.microphone.error && (
+                    <p className="text-xs text-red-600 mt-1">
+                      ❌ {sensorData.microphone.error}
+                    </p>
+                  )}
+                </div>
+
+                {/* Camera Status */}
+                <div className={`p-4 rounded-lg border-2 transition-all ${
+                  sensorData.camera.status === 'active' 
+                    ? 'bg-blue-100 border-blue-300' 
+                    : 'bg-gray-100 border-gray-300'
+                }`}>
+                  <div className="flex items-center justify-between mb-2">
+                    <Camera className={`w-6 h-6 ${
+                      sensorData.camera.status === 'active' ? 'text-blue-600' : 'text-gray-500'
+                    }`} />
+                    <span className={`text-sm font-bold ${
+                      sensorData.camera.status === 'active' ? 'text-blue-600' : 'text-gray-500'
+                    }`}>
+                      {sensorData.camera.status === 'active' ? '🟢 AKTIV' : '🔴 INAKTIV'}
+                    </span>
+                  </div>
+                  <p className="text-sm text-gray-600 mb-1">
+                    FPS: <strong>{sensorData.camera.fps || 0}</strong>
+                  </p>
+                  {sensorData.camera.resolution && (
+                    <p className="text-sm text-gray-600 mb-1">
+                      Auflösung: <strong>{sensorData.camera.resolution}</strong>
+                    </p>
+                  )}
+                  <p className="text-sm text-gray-600">
+                    Fotos: <strong>{sensorData.camera.photoCount || 0}</strong>
+                  </p>
+                  {sensorData.camera.lastCapture && (
+                    <p className="text-xs text-gray-500 mt-1">
+                      Letztes Foto: {sensorData.camera.lastCapture}
+                    </p>
+                  )}
+                  {sensorData.camera.error && (
+                    <p className="text-xs text-red-600 mt-1">
+                      ❌ {sensorData.camera.error}
+                    </p>
+                  )}
+                </div>
+
+                {/* Motion Status */}
+                <div className={`p-4 rounded-lg border-2 transition-all ${
+                  sensorData.motion.status === 'active' 
+                    ? 'bg-purple-100 border-purple-300' 
+                    : 'bg-gray-100 border-gray-300'
+                }`}>
+                  <div className="flex items-center justify-between mb-2">
+                    <Smartphone className={`w-6 h-6 ${
+                      sensorData.motion.status === 'active' ? 'text-purple-600' : 'text-gray-500'
+                    }`} />
+                    <span className={`text-sm font-bold ${
+                      sensorData.motion.status === 'active' ? 'text-purple-600' : 'text-gray-500'
+                    }`}>
+                      {sensorData.motion.status === 'active' ? '🟢 AKTIV' : '🔴 INAKTIV'}
+                    </span>
+                  </div>
+                  <p className="text-sm text-gray-600 mb-1">
+                    X: <strong>{sensorData.motion.x.toFixed(1)}</strong>
+                  </p>
+                  <p className="text-sm text-gray-600 mb-1">
+                    Y: <strong>{sensorData.motion.y.toFixed(1)}</strong>
+                  </p>
+                  <p className="text-sm text-gray-600">
+                    Z: <strong>{sensorData.motion.z.toFixed(1)}</strong>
+                  </p>
+                </div>
+              </div>
+            </div>
+
             <div className="bg-white p-6 rounded-xl border">
               <h3 className="font-semibold text-gray-800 mb-4">🎤 Mikrofon Control & Audio-Recording</h3>
               <div className="space-y-4">
@@ -1144,7 +1256,7 @@ export const SimXAdminPanel = ({
                           : 'bg-green-500 text-white hover:bg-green-600'
                       }`}
                     >
-                      {sensorData.microphone.status === 'active' ? 'Stop Test' : 'Start Test'}
+                      {sensorData.microphone.status === 'active' ? '🛑 Stop Test' : '🎤 Start Test'}
                     </button>
                     {sensorData.microphone.status === 'active' && (
                       <button
