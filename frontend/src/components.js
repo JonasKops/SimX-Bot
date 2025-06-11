@@ -769,9 +769,10 @@ export const SimXAdminPanel = ({
     }
   };
 
-  // Kamera-Test
+  // Enhanced camera with always-on capability
   const toggleCamera = async () => {
     if (cameraStream) {
+      // Stop camera
       cameraStream.getTracks().forEach(track => track.stop());
       setCameraStream(null);
       setSensorData(prev => ({
@@ -780,22 +781,49 @@ export const SimXAdminPanel = ({
       }));
     } else {
       try {
+        console.log('Requesting camera access...');
         const stream = await navigator.mediaDevices.getUserMedia({ 
-          video: { width: 320, height: 240 } 
+          video: { 
+            width: { ideal: 640, max: 1280 },
+            height: { ideal: 480, max: 720 },
+            facingMode: 'user'
+          } 
         });
+        
+        console.log('Camera access granted');
         setCameraStream(stream);
+        
         if (videoRef.current) {
           videoRef.current.srcObject = stream;
+          
+          // Wait for video to load and get actual dimensions
+          videoRef.current.onloadedmetadata = () => {
+            const video = videoRef.current;
+            console.log(`Camera resolution: ${video.videoWidth}x${video.videoHeight}`);
+            
+            setSensorData(prev => ({
+              ...prev,
+              camera: { 
+                status: 'active', 
+                fps: 30, 
+                permission: true,
+                resolution: `${video.videoWidth}x${video.videoHeight}`,
+                stream: stream
+              }
+            }));
+          };
         }
-        setSensorData(prev => ({
-          ...prev,
-          camera: { status: 'active', fps: 30, permission: true }
-        }));
+        
       } catch (error) {
-        console.log('Camera access denied');
+        console.error('Camera access denied:', error);
         setSensorData(prev => ({
           ...prev,
-          camera: { status: 'inactive', fps: 0, permission: false }
+          camera: { 
+            status: 'inactive', 
+            fps: 0, 
+            permission: false,
+            error: error.message || 'Camera access denied'
+          }
         }));
       }
     }
