@@ -266,20 +266,44 @@ export const FloatingSimXTutor = ({
     if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
       const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
       recognitionRef.current = new SpeechRecognition();
-      recognitionRef.current.continuous = false;
+      recognitionRef.current.continuous = true; // Enable continuous listening
       recognitionRef.current.interimResults = false;
-      recognitionRef.current.lang = 'de-DE';
+      recognitionRef.current.lang = settings.language || 'de-DE';
       
       recognitionRef.current.onresult = (event) => {
-        const transcript = event.results[0][0].transcript;
+        const transcript = event.results[event.results.length - 1][0].transcript;
+        console.log('Voice command received:', transcript);
         setIsListening(false);
         setAvatarMood('happy');
         handleUserInput(transcript);
+        
+        // Restart listening after processing
+        setTimeout(() => {
+          if (alwaysListening && recognitionRef.current) {
+            startContinuousListening();
+          }
+        }, 1000);
       };
 
-      recognitionRef.current.onerror = () => {
+      recognitionRef.current.onerror = (event) => {
+        console.error('Speech recognition error:', event.error);
         setIsListening(false);
         setAvatarMood('concerned');
+        
+        // Restart listening after error (except for no-speech errors)
+        if (event.error !== 'no-speech' && alwaysListening) {
+          setTimeout(startContinuousListening, 2000);
+        }
+      };
+
+      recognitionRef.current.onend = () => {
+        console.log('Speech recognition ended');
+        setIsListening(false);
+        
+        // Auto-restart if always listening is enabled
+        if (alwaysListening && recognitionRef.current) {
+          setTimeout(startContinuousListening, 500);
+        }
       };
     }
   };
