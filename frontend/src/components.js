@@ -652,82 +652,118 @@ export const SimXAdminPanel = ({
     }
   }, []);
 
-  // Mikrofon-Test
+  // Enhanced microphone with always-on capability
   const toggleMicrophone = async () => {
     if (sensorData.microphone.status === 'active') {
-      setSensorData(prev => ({
-        ...prev,
-        microphone: { ...prev.microphone, status: 'inactive', level: 0 }
-      }));
-      
-      // Clean up audio context
+      // Stop microphone
       if (audioContextRef.current) {
         audioContextRef.current.close();
         audioContextRef.current = null;
       }
+      setSensorData(prev => ({
+        ...prev,
+        microphone: { ...prev.microphone, status: 'inactive', level: 0 }
+      }));
     } else {
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        console.log('Requesting microphone access...');
+        const stream = await navigator.mediaDevices.getUserMedia({ 
+          audio: {
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: true
+          } 
+        });
+        
+        console.log('Microphone access granted');
         setSensorData(prev => ({
           ...prev,
-          microphone: { status: 'active', level: 0, permission: true, peak: 0, average: 0 }
+          microphone: { 
+            status: 'active', 
+            level: 0, 
+            permission: true, 
+            peak: 0, 
+            average: 0,
+            stream: stream
+          }
         }));
         
-        // Enhanced audio level detection
-        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
-        const analyser = audioContext.createAnalyser();
-        const microphone = audioContext.createMediaStreamSource(stream);
-        const dataArray = new Uint8Array(analyser.frequencyBinCount);
-        
-        audioContextRef.current = audioContext;
-        analyserRef.current = analyser;
-        
-        microphone.connect(analyser);
-        analyser.fftSize = 256;
-        
-        let frameCount = 0;
-        let totalLevel = 0;
-        
-        const detectLevel = () => {
-          analyser.getByteFrequencyData(dataArray);
-          const average = dataArray.reduce((a, b) => a + b) / dataArray.length;
-          const currentLevel = Math.min(average * 2, 100);
+        // Enhanced audio level detection with better error handling
+        try {
+          const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+          const analyser = audioContext.createAnalyser();
+          const microphone = audioContext.createMediaStreamSource(stream);
+          const dataArray = new Uint8Array(analyser.frequencyBinCount);
           
-          frameCount++;
-          totalLevel += currentLevel;
+          audioContextRef.current = audioContext;
+          analyserRef.current = analyser;
           
-          setSensorData(prev => ({
-            ...prev,
-            microphone: { 
-              ...prev.microphone, 
-              level: Math.round(currentLevel),
-              peak: Math.max(prev.microphone.peak, Math.round(currentLevel)),
-              average: Math.round(totalLevel / frameCount)
+          microphone.connect(analyser);
+          analyser.fftSize = 256;
+          
+          let frameCount = 0;
+          let totalLevel = 0;
+          let isActive = true;
+          
+          const detectLevel = () => {
+            if (!isActive || !analyserRef.current) return;
+            
+            try {
+              analyser.getByteFrequencyData(dataArray);
+              const average = dataArray.reduce((a, b) => a + b) / dataArray.length;
+              const currentLevel = Math.min(average * 3, 100); // Increased sensitivity
+              
+              frameCount++;
+              totalLevel += currentLevel;
+              
+              setSensorData(prev => ({
+                ...prev,
+                microphone: { 
+                  ...prev.microphone, 
+                  level: Math.round(currentLevel),
+                  peak: Math.max(prev.microphone.peak, Math.round(currentLevel)),
+                  average: Math.round(totalLevel / frameCount),
+                  lastUpdate: new Date().toLocaleTimeString()
+                }
+              }));
+              
+              requestAnimationFrame(detectLevel);
+            } catch (error) {
+              console.error('Audio detection error:', error);
             }
-          }));
+          };
           
-          if (sensorData.microphone.status === 'active') {
-            requestAnimationFrame(detectLevel);
-          }
-        };
-        
-        detectLevel();
-        
-        // Auto-stop nach 30 Sekunden (extended for better testing)
-        setTimeout(() => {
-          stream.getTracks().forEach(track => track.stop());
-          audioContext.close();
+          detectLevel();
+          
+          // Cleanup function
+          const cleanup = () => {
+            isActive = false;
+            stream.getTracks().forEach(track => track.stop());
+            if (audioContext.state !== 'closed') {
+              audioContext.close();
+            }
+          };
+          
+          // Store cleanup function for later use
+          window.microphoneCleanup = cleanup;
+          
+        } catch (audioError) {
+          console.error('Audio context error:', audioError);
           setSensorData(prev => ({
             ...prev,
-            microphone: { ...prev.microphone, status: 'inactive', level: 0 }
+            microphone: { ...prev.microphone, error: 'Audio context failed' }
           }));
-        }, 30000);
+        }
         
       } catch (error) {
-        console.log('Microphone access denied');
+        console.error('Microphone access denied:', error);
         setSensorData(prev => ({
           ...prev,
-          microphone: { ...prev.microphone, permission: false }
+          microphone: { 
+            ...prev.microphone, 
+            permission: false, 
+            error: error.message || 'Microphone access denied'
+          }
         }));
       }
     }
