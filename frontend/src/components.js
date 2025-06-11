@@ -281,7 +281,7 @@ export const FloatingSimXTutor = ({
     onPositionChange?.(newPosition);
   };
 
-  // Kompakte Figur
+  // Größerer, menschlicherer Avatar
   const getAvatarBody = () => {
     const bodyColors = {
       happy: 'from-green-400 to-blue-500',
@@ -292,26 +292,43 @@ export const FloatingSimXTutor = ({
 
     return (
       <motion.div 
-        className={`w-14 h-16 bg-gradient-to-b ${bodyColors[avatarMood]} rounded-t-full rounded-b-lg relative shadow-lg border border-white/30`}
+        className={`w-20 h-24 bg-gradient-to-b ${bodyColors[avatarMood]} rounded-t-full rounded-b-lg relative shadow-lg border border-white/30`}
         animate={isSpeaking ? { scale: [1, 1.02, 1] } : {}}
         transition={{ duration: 0.3, repeat: isSpeaking ? Infinity : 0 }}
       >
         {/* Arme */}
         <motion.div 
-          className="absolute -left-2 top-3 w-4 h-6 bg-gradient-to-b from-green-300 to-blue-400 rounded-full shadow-sm"
+          className="absolute -left-3 top-4 w-6 h-8 bg-gradient-to-b from-green-300 to-blue-400 rounded-full shadow-sm"
           animate={isSpeaking ? { rotate: [-10, 0, -10] } : { rotate: -15 }}
           transition={{ duration: 0.6, repeat: isSpeaking ? Infinity : 0 }}
         />
         <motion.div 
-          className="absolute -right-2 top-3 w-4 h-6 bg-gradient-to-b from-green-300 to-blue-400 rounded-full shadow-sm"
+          className="absolute -right-3 top-4 w-6 h-8 bg-gradient-to-b from-green-300 to-blue-400 rounded-full shadow-sm"
           animate={isSpeaking ? { rotate: [10, 0, 10] } : { rotate: 15 }}
           transition={{ duration: 0.6, repeat: isSpeaking ? Infinity : 0 }}
         />
         
+        {/* Beine */}
+        <motion.div 
+          className="absolute -bottom-1 left-2 w-5 h-8 bg-gradient-to-b from-blue-400 to-blue-600 rounded-b-full shadow-sm"
+          animate={isSpeaking ? { rotate: [-5, 5, -5] } : {}}
+          transition={{ duration: 1, repeat: isSpeaking ? Infinity : 0 }}
+        />
+        <motion.div 
+          className="absolute -bottom-1 right-2 w-5 h-8 bg-gradient-to-b from-blue-400 to-blue-600 rounded-b-full shadow-sm"
+          animate={isSpeaking ? { rotate: [5, -5, 5] } : {}}
+          transition={{ duration: 1, repeat: isSpeaking ? Infinity : 0 }}
+        />
+        
+        {/* Körper-Details */}
+        <div className="absolute top-2 left-1/2 transform -translate-x-1/2 w-8 h-8 bg-white/20 rounded-full flex items-center justify-center">
+          <div className="w-4 h-4 bg-white/40 rounded-full"></div>
+        </div>
+        
         {/* Herz */}
         {(avatarMood === 'happy' || avatarMood === 'excited') && (
           <motion.div
-            className="absolute top-1 left-1/2 transform -translate-x-1/2 text-red-500 text-sm"
+            className="absolute top-1 left-1/2 transform -translate-x-1/2 text-red-500 text-lg"
             animate={{ scale: [1, 1.2, 1] }}
             transition={{ duration: 1, repeat: Infinity }}
           >
@@ -324,26 +341,36 @@ export const FloatingSimXTutor = ({
 
   const getAvatarHead = () => {
     return (
-      <div className="w-12 h-12 bg-gradient-to-b from-yellow-200 to-yellow-300 rounded-full relative shadow-lg border-2 border-yellow-400 mb-1">
+      <div className="w-16 h-16 bg-gradient-to-b from-yellow-200 to-yellow-300 rounded-full relative shadow-lg border-2 border-yellow-400 mb-2">
+        {/* Haare */}
+        <div className="absolute -top-2 left-1/2 transform -translate-x-1/2 w-14 h-6 bg-gradient-to-b from-brown-600 to-brown-700 rounded-t-full"></div>
+        
         {/* Augen */}
-        <div className="absolute top-3 left-2 flex space-x-2">
+        <div className="absolute top-4 left-3 flex space-x-3">
           <motion.div 
-            className={`w-2 h-2 bg-black rounded-full transition-all duration-150 ${eyeBlink ? 'h-0.5' : 'h-2'}`}
+            className={`w-3 h-3 bg-black rounded-full transition-all duration-150 ${eyeBlink ? 'h-1' : 'h-3'} relative`}
             animate={avatarMood === 'excited' ? { scale: [1, 1.2, 1] } : {}}
             transition={{ duration: 0.5, repeat: avatarMood === 'excited' ? Infinity : 0 }}
-          />
+          >
+            <div className="absolute top-0 left-0 w-1 h-1 bg-white rounded-full"></div>
+          </motion.div>
           <motion.div 
-            className={`w-2 h-2 bg-black rounded-full transition-all duration-150 ${eyeBlink ? 'h-0.5' : 'h-2'}`}
+            className={`w-3 h-3 bg-black rounded-full transition-all duration-150 ${eyeBlink ? 'h-1' : 'h-3'} relative`}
             animate={avatarMood === 'excited' ? { scale: [1, 1.2, 1] } : {}}
             transition={{ duration: 0.5, repeat: avatarMood === 'excited' ? Infinity : 0 }}
-          />
+          >
+            <div className="absolute top-0 left-0 w-1 h-1 bg-white rounded-full"></div>
+          </motion.div>
         </div>
         
+        {/* Nase */}
+        <div className="absolute top-6 left-1/2 transform -translate-x-1/2 w-1 h-2 bg-yellow-400 rounded-full"></div>
+        
         {/* Mund */}
-        <div className="absolute bottom-2 left-1/2 transform -translate-x-1/2">
+        <div className="absolute bottom-3 left-1/2 transform -translate-x-1/2">
           {mouthAnimation === 'talking' && (
             <motion.div
-              className="w-3 h-2 bg-red-600 rounded-full border border-red-700"
+              className="w-4 h-3 bg-red-600 rounded-full border border-red-700"
               animate={{ 
                 scaleY: [1, 1.5, 1, 0.5, 1],
                 scaleX: [1, 0.8, 1, 1.2, 1]
@@ -352,17 +379,17 @@ export const FloatingSimXTutor = ({
             />
           )}
           {mouthAnimation === 'smiling' && (
-            <div className="w-3 h-2 border-b-2 border-black rounded-b-full"></div>
+            <div className="w-4 h-3 border-b-2 border-black rounded-b-full"></div>
           )}
           {mouthAnimation === 'closed' && (
-            <div className="w-3 h-0.5 bg-black rounded-full"></div>
+            <div className="w-4 h-1 bg-black rounded-full"></div>
           )}
         </div>
         
         {/* Stimmungs-Effekte */}
         {avatarMood === 'thinking' && (
           <motion.div
-            className="absolute -top-2 -right-1 text-purple-600 text-lg"
+            className="absolute -top-3 -right-2 text-purple-600 text-xl"
             animate={{ y: [0, -3, 0], rotate: [0, 10, 0] }}
             transition={{ duration: 1, repeat: Infinity }}
           >
@@ -372,7 +399,7 @@ export const FloatingSimXTutor = ({
         
         {avatarMood === 'excited' && (
           <motion.div
-            className="absolute -top-1 left-1/2 transform -translate-x-1/2 text-yellow-500 text-lg"
+            className="absolute -top-2 left-1/2 transform -translate-x-1/2 text-yellow-500 text-xl"
             animate={{ y: [0, -5, 0], scale: [1, 1.3, 1] }}
             transition={{ duration: 0.8, repeat: Infinity }}
           >
@@ -382,11 +409,11 @@ export const FloatingSimXTutor = ({
         
         {isListening && (
           <motion.div
-            className="absolute -top-2 -left-2 w-4 h-4 bg-red-500 rounded-full flex items-center justify-center shadow-lg"
+            className="absolute -top-3 -left-3 w-6 h-6 bg-red-500 rounded-full flex items-center justify-center shadow-lg"
             animate={{ scale: [1, 1.4, 1] }}
             transition={{ duration: 0.6, repeat: Infinity }}
           >
-            <Mic className="w-2 h-2 text-white" />
+            <Mic className="w-3 h-3 text-white" />
           </motion.div>
         )}
       </div>
