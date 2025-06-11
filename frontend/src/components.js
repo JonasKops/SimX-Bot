@@ -1480,16 +1480,25 @@ export const SimXAvatar = ({ isActive, onToggle }) => {
 };
 
 // Keep other components simple
-export const Header = () => (
+export const Header = ({ onAdminClick }) => (
   <header className="bg-blue-600 text-white shadow-lg relative z-40">
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div className="flex justify-between items-center py-4">
         <motion.div className="text-3xl font-bold" whileHover={{ scale: 1.05 }}>
           H5P<span className="text-pink-400">AI</span>
         </motion.div>
-        <button className="bg-purple-500 hover:bg-purple-600 px-4 py-2 rounded-lg font-medium transition-colors">
-          H5P Demo starten
-        </button>
+        <div className="flex items-center space-x-4">
+          <button 
+            onClick={onAdminClick}
+            className="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg font-medium transition-colors flex items-center space-x-2"
+          >
+            <Settings className="w-4 h-4" />
+            <span>Admin</span>
+          </button>
+          <button className="bg-purple-500 hover:bg-purple-600 px-4 py-2 rounded-lg font-medium transition-colors">
+            H5P Demo starten
+          </button>
+        </div>
       </div>
     </div>
   </header>
