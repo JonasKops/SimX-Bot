@@ -70,7 +70,16 @@ export const FloatingSimXTutor = ({
   position = { x: 20, y: window.innerHeight - 150 },
   onPositionChange,
   courseData,
-  onCourseControl
+  onCourseControl,
+  settings = {
+    voiceEnabled: true,
+    cameraEnabled: true,
+    motionSensors: true,
+    language: 'de-DE',
+    voiceSpeed: 1.0,
+    speechBubbleTimeout: 6000,
+    autoStart: false
+  }
 }) => {
   const [currentPosition, setCurrentPosition] = useState(position);
   const [isSpeaking, setIsSpeaking] = useState(false);
