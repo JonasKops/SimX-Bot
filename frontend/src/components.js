@@ -98,8 +98,6 @@ export const FloatingSimXTutor = ({
   });
   const [alwaysListening, setAlwaysListening] = useState(true); // Avatar always listening
   const [cameraAlwaysOn, setCameraAlwaysOn] = useState(true); // Camera always on
-  const [alwaysListening, setAlwaysListening] = useState(true); // Avatar always listening
-  const [cameraAlwaysOn, setCameraAlwaysOn] = useState(true); // Camera always on
   
   const dragControls = useDragControls();
   const recognitionRef = useRef(null);
