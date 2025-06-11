@@ -16,7 +16,7 @@ function App() {
     <div className="App min-h-screen bg-white">
       <Header />
       
-      {/* Main SimX Section - Now Center Stage */}
+      {/* Main SimX Section - Now optimized for H5P Course Control */}
       <SimXAvatar 
         isActive={avatarActive}
         onToggle={() => setAvatarActive(!avatarActive)}
@@ -27,7 +27,7 @@ function App() {
       <FeaturesSection />
       <Footer />
       
-      {/* SimX Admin Dashboard */}
+      {/* SimX Admin Dashboard - Enhanced for Course Control */}
       <SimXAdmin 
         isVisible={adminVisible}
         onClose={() => setAdminVisible(false)}
