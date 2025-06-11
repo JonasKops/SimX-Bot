@@ -587,8 +587,11 @@ export const SimXAdminPanel = ({
     motion: { x: 0, y: 0, z: 0, status: 'inactive' }
   });
   const [cameraStream, setCameraStream] = useState(null);
+  const [capturedPhoto, setCapturedPhoto] = useState(null);
+  const [photoAnalysis, setPhotoAnalysis] = useState(null);
   const [apiKey, setApiKey] = useState('');
   const videoRef = useRef(null);
+  const canvasRef = useRef(null);
 
   // Update local settings when props change
   useEffect(() => {
