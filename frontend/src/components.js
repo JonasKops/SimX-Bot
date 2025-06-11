@@ -632,28 +632,51 @@ export const SimXAdminPanel = ({
         ...prev,
         microphone: { ...prev.microphone, status: 'inactive', level: 0 }
       }));
+      
+      // Clean up audio context
+      if (audioContextRef.current) {
+        audioContextRef.current.close();
+        audioContextRef.current = null;
+      }
     } else {
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         setSensorData(prev => ({
           ...prev,
-          microphone: { status: 'active', level: 0, permission: true }
+          microphone: { status: 'active', level: 0, permission: true, peak: 0, average: 0 }
         }));
         
-        // Audio level detection
-        const audioContext = new AudioContext();
+        // Enhanced audio level detection
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
         const analyser = audioContext.createAnalyser();
         const microphone = audioContext.createMediaStreamSource(stream);
         const dataArray = new Uint8Array(analyser.frequencyBinCount);
         
+        audioContextRef.current = audioContext;
+        analyserRef.current = analyser;
+        
         microphone.connect(analyser);
+        analyser.fftSize = 256;
+        
+        let frameCount = 0;
+        let totalLevel = 0;
         
         const detectLevel = () => {
           analyser.getByteFrequencyData(dataArray);
           const average = dataArray.reduce((a, b) => a + b) / dataArray.length;
+          const currentLevel = Math.min(average * 2, 100);
+          
+          frameCount++;
+          totalLevel += currentLevel;
+          
           setSensorData(prev => ({
             ...prev,
-            microphone: { ...prev.microphone, level: Math.min(average * 2, 100) }
+            microphone: { 
+              ...prev.microphone, 
+              level: Math.round(currentLevel),
+              peak: Math.max(prev.microphone.peak, Math.round(currentLevel)),
+              average: Math.round(totalLevel / frameCount)
+            }
           }));
           
           if (sensorData.microphone.status === 'active') {
@@ -663,7 +686,7 @@ export const SimXAdminPanel = ({
         
         detectLevel();
         
-        // Auto-stop nach 10 Sekunden
+        // Auto-stop nach 30 Sekunden (extended for better testing)
         setTimeout(() => {
           stream.getTracks().forEach(track => track.stop());
           audioContext.close();
@@ -671,7 +694,7 @@ export const SimXAdminPanel = ({
             ...prev,
             microphone: { ...prev.microphone, status: 'inactive', level: 0 }
           }));
-        }, 10000);
+        }, 30000);
         
       } catch (error) {
         console.log('Microphone access denied');
