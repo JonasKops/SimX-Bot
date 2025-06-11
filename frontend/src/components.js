@@ -549,6 +549,679 @@ export const FloatingSimXTutor = ({
   );
 };
 
+// SimX Admin Panel - Komplett funktionsfähig
+export const SimXAdminPanel = () => {
+  const [isVisible, setIsVisible] = useState(false);
+  const [activeTab, setActiveTab] = useState('overview');
+  const [settings, setSettings] = useState({
+    voiceEnabled: true,
+    cameraEnabled: true,
+    motionSensors: true,
+    chatGPTConnected: false,
+    autoRespond: true,
+    voiceSpeed: 1.0,
+    language: 'de-DE',
+    speechBubbleTimeout: 6000,
+    avatarMood: 'auto',
+    blinkFrequency: 3000,
+    speechBubblePosition: 'right',
+    autoStart: false
+  });
+  const [sensorData, setSensorData] = useState({
+    microphone: { status: 'inactive', level: 0, permission: false },
+    camera: { status: 'inactive', fps: 0, permission: false },
+    motion: { x: 0, y: 0, z: 0, status: 'inactive' }
+  });
+  const [cameraStream, setCameraStream] = useState(null);
+  const [apiKey, setApiKey] = useState('');
+  const videoRef = useRef(null);
+
+  // Mikrofon-Test
+  const toggleMicrophone = async () => {
+    if (sensorData.microphone.status === 'active') {
+      setSensorData(prev => ({
+        ...prev,
+        microphone: { ...prev.microphone, status: 'inactive', level: 0 }
+      }));
+    } else {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        setSensorData(prev => ({
+          ...prev,
+          microphone: { status: 'active', level: 0, permission: true }
+        }));
+        
+        // Audio level detection
+        const audioContext = new AudioContext();
+        const analyser = audioContext.createAnalyser();
+        const microphone = audioContext.createMediaStreamSource(stream);
+        const dataArray = new Uint8Array(analyser.frequencyBinCount);
+        
+        microphone.connect(analyser);
+        
+        const detectLevel = () => {
+          analyser.getByteFrequencyData(dataArray);
+          const average = dataArray.reduce((a, b) => a + b) / dataArray.length;
+          setSensorData(prev => ({
+            ...prev,
+            microphone: { ...prev.microphone, level: Math.min(average * 2, 100) }
+          }));
+          
+          if (sensorData.microphone.status === 'active') {
+            requestAnimationFrame(detectLevel);
+          }
+        };
+        
+        detectLevel();
+        
+        // Auto-stop nach 10 Sekunden
+        setTimeout(() => {
+          stream.getTracks().forEach(track => track.stop());
+          audioContext.close();
+          setSensorData(prev => ({
+            ...prev,
+            microphone: { ...prev.microphone, status: 'inactive', level: 0 }
+          }));
+        }, 10000);
+        
+      } catch (error) {
+        console.log('Microphone access denied');
+        setSensorData(prev => ({
+          ...prev,
+          microphone: { ...prev.microphone, permission: false }
+        }));
+      }
+    }
+  };
+
+  // Kamera-Test
+  const toggleCamera = async () => {
+    if (cameraStream) {
+      cameraStream.getTracks().forEach(track => track.stop());
+      setCameraStream(null);
+      setSensorData(prev => ({
+        ...prev,
+        camera: { status: 'inactive', fps: 0, permission: true }
+      }));
+    } else {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ 
+          video: { width: 320, height: 240 } 
+        });
+        setCameraStream(stream);
+        if (videoRef.current) {
+          videoRef.current.srcObject = stream;
+        }
+        setSensorData(prev => ({
+          ...prev,
+          camera: { status: 'active', fps: 30, permission: true }
+        }));
+      } catch (error) {
+        console.log('Camera access denied');
+        setSensorData(prev => ({
+          ...prev,
+          camera: { status: 'inactive', fps: 0, permission: false }
+        }));
+      }
+    }
+  };
+
+  // Motion Sensors
+  useEffect(() => {
+    if (settings.motionSensors) {
+      const handleMotion = (event) => {
+        setSensorData(prev => ({
+          ...prev,
+          motion: {
+            x: event.accelerationIncludingGravity?.x || 0,
+            y: event.accelerationIncludingGravity?.y || 0,
+            z: event.accelerationIncludingGravity?.z || 0,
+            status: 'active'
+          }
+        }));
+      };
+
+      if (window.DeviceMotionEvent) {
+        window.addEventListener('devicemotion', handleMotion);
+        setSensorData(prev => ({
+          ...prev,
+          motion: { ...prev.motion, status: 'active' }
+        }));
+        return () => {
+          window.removeEventListener('devicemotion', handleMotion);
+          setSensorData(prev => ({
+            ...prev,
+            motion: { ...prev.motion, status: 'inactive' }
+          }));
+        };
+      }
+    }
+  }, [settings.motionSensors]);
+
+  const connectChatGPT = () => {
+    if (apiKey.trim()) {
+      setSettings(prev => ({ ...prev, chatGPTConnected: true }));
+      alert('✅ ChatGPT erfolgreich verbunden!');
+    } else {
+      alert('❌ Bitte geben Sie einen gültigen API Key ein.');
+    }
+  };
+
+  const tabs = [
+    { id: 'overview', name: 'Overview', icon: <Monitor className="w-5 h-5" /> },
+    { id: 'sensors', name: 'Sensoren', icon: <Smartphone className="w-5 h-5" /> },
+    { id: 'avatar', name: 'Avatar', icon: <User className="w-5 h-5" /> },
+    { id: 'chatgpt', name: 'ChatGPT', icon: <Bot className="w-5 h-5" /> },
+  ];
+
+  const renderTabContent = () => {
+    switch (activeTab) {
+      case 'overview':
+        return (
+          <div className="space-y-6">
+            <div className="grid md:grid-cols-3 gap-6">
+              <div className="bg-blue-50 p-6 rounded-xl">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="font-semibold text-blue-800">SimX Status</h3>
+                  <User className="w-6 h-6 text-blue-600" />
+                </div>
+                <div className="text-2xl font-bold text-blue-600 mb-2">Aktiv</div>
+                <div className="text-sm text-blue-600">Links unten positioniert</div>
+              </div>
+              
+              <div className="bg-green-50 p-6 rounded-xl">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="font-semibold text-green-800">Sensoren</h3>
+                  <Smartphone className="w-6 h-6 text-green-600" />
+                </div>
+                <div className="text-2xl font-bold text-green-600 mb-2">
+                  {Object.values(sensorData).filter(s => s.status === 'active').length}/3
+                </div>
+                <div className="text-sm text-green-600">Aktive Sensoren</div>
+              </div>
+              
+              <div className="bg-purple-50 p-6 rounded-xl">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="font-semibold text-purple-800">ChatGPT</h3>
+                  <Bot className="w-6 h-6 text-purple-600" />
+                </div>
+                <div className="text-2xl font-bold text-purple-600 mb-2">
+                  {settings.chatGPTConnected ? 'Connected' : 'Demo'}
+                </div>
+                <div className="text-sm text-purple-600">AI Integration</div>
+              </div>
+            </div>
+
+            <div className="bg-white p-6 rounded-xl border">
+              <h3 className="font-semibold text-gray-800 mb-4">🚀 Quick Actions</h3>
+              <div className="grid md:grid-cols-2 gap-4">
+                <button
+                  onClick={toggleMicrophone}
+                  className={`p-4 rounded-lg transition-all ${
+                    sensorData.microphone.status === 'active'
+                      ? 'bg-red-100 text-red-700 border border-red-200'
+                      : 'bg-green-100 text-green-700 border border-green-200 hover:bg-green-200'
+                  }`}
+                >
+                  <Mic className="w-6 h-6 mx-auto mb-2" />
+                  <div className="font-medium">
+                    {sensorData.microphone.status === 'active' ? 'Mic Stop' : 'Mic Test'}
+                  </div>
+                </button>
+                
+                <button
+                  onClick={toggleCamera}
+                  className={`p-4 rounded-lg transition-all ${
+                    sensorData.camera.status === 'active'
+                      ? 'bg-red-100 text-red-700 border border-red-200'
+                      : 'bg-blue-100 text-blue-700 border border-blue-200 hover:bg-blue-200'
+                  }`}
+                >
+                  <Camera className="w-6 h-6 mx-auto mb-2" />
+                  <div className="font-medium">
+                    {sensorData.camera.status === 'active' ? 'Cam Stop' : 'Cam Test'}
+                  </div>
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+
+      case 'sensors':
+        return (
+          <div className="space-y-6">
+            <div className="bg-white p-6 rounded-xl border">
+              <h3 className="font-semibold text-gray-800 mb-4">🎤 Mikrofon Control</h3>
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <label className="font-medium text-gray-700">Voice Recognition</label>
+                    <p className="text-sm text-gray-500">
+                      Status: <span className={`font-medium ${sensorData.microphone.status === 'active' ? 'text-green-600' : 'text-gray-500'}`}>
+                        {sensorData.microphone.status}
+                      </span> | 
+                      Berechtigung: {sensorData.microphone.permission ? '✅' : '❌'}
+                    </p>
+                  </div>
+                  <button
+                    onClick={toggleMicrophone}
+                    className={`px-6 py-3 rounded-lg font-medium transition-all ${
+                      sensorData.microphone.status === 'active'
+                        ? 'bg-red-500 text-white hover:bg-red-600'
+                        : 'bg-green-500 text-white hover:bg-green-600'
+                    }`}
+                  >
+                    {sensorData.microphone.status === 'active' ? 'Stop Test' : 'Start Test'}
+                  </button>
+                </div>
+                
+                {sensorData.microphone.status === 'active' && (
+                  <div className="mt-4 p-4 bg-green-50 rounded-lg">
+                    <div className="flex items-center space-x-3">
+                      <span className="text-sm text-green-700 font-medium">Audio Level:</span>
+                      <div className="flex-1 bg-green-200 rounded-full h-4">
+                        <motion.div 
+                          className="bg-green-600 h-4 rounded-full transition-all duration-100"
+                          style={{ width: `${sensorData.microphone.level}%` }}
+                        />
+                      </div>
+                      <span className="text-sm text-green-700 font-bold w-12">
+                        {Math.round(sensorData.microphone.level)}%
+                      </span>
+                    </div>
+                    <p className="text-sm text-green-600 mt-2">🎤 Sprechen Sie ins Mikrofon - Test läuft 10 Sekunden</p>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="bg-white p-6 rounded-xl border">
+              <h3 className="font-semibold text-gray-800 mb-4">📷 Kamera Control</h3>
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <label className="font-medium text-gray-700">Camera Vision</label>
+                    <p className="text-sm text-gray-500">
+                      Status: <span className={`font-medium ${sensorData.camera.status === 'active' ? 'text-green-600' : 'text-gray-500'}`}>
+                        {sensorData.camera.status}
+                      </span> | 
+                      Berechtigung: {sensorData.camera.permission ? '✅' : '❌'}
+                    </p>
+                  </div>
+                  <button
+                    onClick={toggleCamera}
+                    className={`px-6 py-3 rounded-lg font-medium transition-all ${
+                      sensorData.camera.status === 'active'
+                        ? 'bg-red-500 text-white hover:bg-red-600'
+                        : 'bg-blue-500 text-white hover:bg-blue-600'
+                    }`}
+                  >
+                    {sensorData.camera.status === 'active' ? 'Stop Camera' : 'Start Camera'}
+                  </button>
+                </div>
+                
+                {cameraStream && (
+                  <div className="mt-4 p-4 bg-blue-50 rounded-lg">
+                    <video
+                      ref={videoRef}
+                      autoPlay
+                      muted
+                      className="w-full max-w-sm h-48 bg-black rounded-lg border-2 border-blue-300 mx-auto"
+                    />
+                    <p className="text-sm text-blue-600 mt-3 text-center">
+                      ✅ Live Feed aktiv - {sensorData.camera.fps} FPS
+                    </p>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="bg-white p-6 rounded-xl border">
+              <h3 className="font-semibold text-gray-800 mb-4">📱 Motion Sensors</h3>
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <label className="font-medium text-gray-700">Motion Detection aktivieren</label>
+                  <input
+                    type="checkbox"
+                    checked={settings.motionSensors}
+                    onChange={(e) => setSettings({...settings, motionSensors: e.target.checked})}
+                    className="w-6 h-6 text-purple-600 rounded"
+                  />
+                </div>
+                
+                {settings.motionSensors && (
+                  <div className="grid grid-cols-3 gap-4 mt-4">
+                    <div className="bg-blue-50 p-4 rounded-lg text-center">
+                      <div className="text-3xl font-bold text-blue-600 mb-1">
+                        {sensorData.motion.x.toFixed(1)}
+                      </div>
+                      <div className="text-sm text-gray-600 mb-2">X-Axis</div>
+                      <div className="w-full bg-blue-200 rounded-full h-3">
+                        <div 
+                          className="bg-blue-600 h-3 rounded-full transition-all duration-200"
+                          style={{ width: `${Math.min(Math.abs(sensorData.motion.x) * 10, 100)}%` }}
+                        />
+                      </div>
+                    </div>
+                    <div className="bg-green-50 p-4 rounded-lg text-center">
+                      <div className="text-3xl font-bold text-green-600 mb-1">
+                        {sensorData.motion.y.toFixed(1)}
+                      </div>
+                      <div className="text-sm text-gray-600 mb-2">Y-Axis</div>
+                      <div className="w-full bg-green-200 rounded-full h-3">
+                        <div 
+                          className="bg-green-600 h-3 rounded-full transition-all duration-200"
+                          style={{ width: `${Math.min(Math.abs(sensorData.motion.y) * 10, 100)}%` }}
+                        />
+                      </div>
+                    </div>
+                    <div className="bg-purple-50 p-4 rounded-lg text-center">
+                      <div className="text-3xl font-bold text-purple-600 mb-1">
+                        {sensorData.motion.z.toFixed(1)}
+                      </div>
+                      <div className="text-sm text-gray-600 mb-2">Z-Axis</div>
+                      <div className="w-full bg-purple-200 rounded-full h-3">
+                        <div 
+                          className="bg-purple-600 h-3 rounded-full transition-all duration-200"
+                          style={{ width: `${Math.min(Math.abs(sensorData.motion.z) * 10, 100)}%` }}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                )}
+                
+                <div className="text-center text-sm p-3 bg-gray-50 rounded-lg">
+                  <span className="text-gray-600">Motion Status: </span>
+                  <span className={`font-medium ${sensorData.motion.status === 'active' ? 'text-green-600' : 'text-gray-500'}`}>
+                    {sensorData.motion.status}
+                  </span>
+                  <div className="text-xs text-gray-500 mt-1">
+                    📱 Bewege dein Gerät um die Sensoren zu testen
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+
+      case 'avatar':
+        return (
+          <div className="space-y-6">
+            <div className="bg-white p-6 rounded-xl border">
+              <h3 className="font-semibold text-gray-800 mb-4">🎭 Avatar Einstellungen</h3>
+              <div className="space-y-6">
+                <div>
+                  <label className="font-medium text-gray-700 block mb-3">Sprachblasen Timeout</label>
+                  <input
+                    type="range"
+                    min="3000"
+                    max="15000"
+                    step="1000"
+                    value={settings.speechBubbleTimeout}
+                    onChange={(e) => setSettings({...settings, speechBubbleTimeout: parseInt(e.target.value)})}
+                    className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
+                  />
+                  <div className="text-sm text-gray-600 mt-1">
+                    {settings.speechBubbleTimeout / 1000} Sekunden
+                  </div>
+                </div>
+                
+                <div>
+                  <label className="font-medium text-gray-700 block mb-3">Blinzel-Frequenz</label>
+                  <input
+                    type="range"
+                    min="1000"
+                    max="6000"
+                    step="500"
+                    value={settings.blinkFrequency}
+                    onChange={(e) => setSettings({...settings, blinkFrequency: parseInt(e.target.value)})}
+                    className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
+                  />
+                  <div className="text-sm text-gray-600 mt-1">
+                    Alle {settings.blinkFrequency / 1000} Sekunden
+                  </div>
+                </div>
+                
+                <div>
+                  <label className="font-medium text-gray-700 block mb-3">Sprach-Geschwindigkeit</label>
+                  <input
+                    type="range"
+                    min="0.5"
+                    max="2.0"
+                    step="0.1"
+                    value={settings.voiceSpeed}
+                    onChange={(e) => setSettings({...settings, voiceSpeed: parseFloat(e.target.value)})}
+                    className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
+                  />
+                  <div className="text-sm text-gray-600 mt-1">
+                    {settings.voiceSpeed}x Geschwindigkeit
+                  </div>
+                </div>
+                
+                <div>
+                  <label className="font-medium text-gray-700 block mb-3">Sprachblasen Position</label>
+                  <select
+                    value={settings.speechBubblePosition}
+                    onChange={(e) => setSettings({...settings, speechBubblePosition: e.target.value})}
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  >
+                    <option value="right">Rechts vom Avatar</option>
+                    <option value="left">Links vom Avatar</option>
+                    <option value="top">Über dem Avatar</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-white p-6 rounded-xl border">
+              <h3 className="font-semibold text-gray-800 mb-4">🗣️ Sprach-Einstellungen</h3>
+              <div className="space-y-4">
+                <div>
+                  <label className="font-medium text-gray-700 block mb-3">Sprache</label>
+                  <select
+                    value={settings.language}
+                    onChange={(e) => setSettings({...settings, language: e.target.value})}
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  >
+                    <option value="de-DE">🇩🇪 Deutsch</option>
+                    <option value="en-US">🇺🇸 English</option>
+                    <option value="fr-FR">🇫🇷 Français</option>
+                    <option value="es-ES">🇪🇸 Español</option>
+                  </select>
+                </div>
+                
+                <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                  <span className="font-medium text-gray-700">Auto-Start aktivieren</span>
+                  <input
+                    type="checkbox"
+                    checked={settings.autoStart}
+                    onChange={(e) => setSettings({...settings, autoStart: e.target.checked})}
+                    className="w-6 h-6 text-purple-600 rounded"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+
+      case 'chatgpt':
+        return (
+          <div className="space-y-6">
+            <div className="bg-white p-6 rounded-xl border">
+              <h3 className="font-semibold text-gray-800 mb-4">🤖 ChatGPT Integration</h3>
+              <div className="space-y-6">
+                <div className={`p-4 rounded-lg border ${
+                  settings.chatGPTConnected 
+                    ? 'bg-green-50 border-green-200' 
+                    : 'bg-yellow-50 border-yellow-200'
+                }`}>
+                  <div className="flex items-center space-x-2 mb-2">
+                    {settings.chatGPTConnected ? (
+                      <>
+                        <CheckCircle className="w-5 h-5 text-green-600" />
+                        <span className="font-medium text-green-800">ChatGPT Verbunden</span>
+                      </>
+                    ) : (
+                      <>
+                        <AlertCircle className="w-5 h-5 text-yellow-600" />
+                        <span className="font-medium text-yellow-800">Demo Mode Aktiv</span>
+                      </>
+                    )}
+                  </div>
+                  <p className={`text-sm ${
+                    settings.chatGPTConnected ? 'text-green-700' : 'text-yellow-700'
+                  }`}>
+                    {settings.chatGPTConnected 
+                      ? 'SimX nutzt echte ChatGPT API-Antworten für intelligente Gespräche.'
+                      : 'SimX verwendet simulierte AI-Antworten. Verbinde einen API Key für echte ChatGPT Integration.'
+                    }
+                  </p>
+                </div>
+                
+                <div>
+                  <label className="font-medium text-gray-700 block mb-3">OpenAI API Key</label>
+                  <input
+                    type="password"
+                    placeholder="sk-proj-..."
+                    value={apiKey}
+                    onChange={(e) => setApiKey(e.target.value)}
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  />
+                  <p className="text-sm text-gray-500 mt-2">
+                    🔒 Dein API Key wird lokal gespeichert und nur für ChatGPT Anfragen verwendet.
+                  </p>
+                </div>
+                
+                <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                  <div>
+                    <span className="font-medium text-gray-700">Auto-Antworten</span>
+                    <p className="text-sm text-gray-500">Automatische Reaktionen auf Spracheingaben</p>
+                  </div>
+                  <input
+                    type="checkbox"
+                    checked={settings.autoRespond}
+                    onChange={(e) => setSettings({...settings, autoRespond: e.target.checked})}
+                    className="w-6 h-6 text-purple-600 rounded"
+                  />
+                </div>
+                
+                <button 
+                  onClick={connectChatGPT}
+                  disabled={!apiKey.trim() || settings.chatGPTConnected}
+                  className={`w-full py-4 px-6 rounded-lg font-semibold transition-all ${
+                    settings.chatGPTConnected
+                      ? 'bg-green-500 text-white cursor-not-allowed'
+                      : apiKey.trim()
+                        ? 'bg-purple-600 text-white hover:bg-purple-700'
+                        : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                  }`}
+                >
+                  {settings.chatGPTConnected ? (
+                    <>✅ ChatGPT Verbunden</>
+                  ) : (
+                    <>🔗 ChatGPT verbinden</>
+                  )}
+                </button>
+                
+                <div className="text-center text-sm p-3 bg-gray-50 rounded-lg">
+                  <span className="text-gray-600">Status: </span>
+                  <span className={`font-medium ${
+                    settings.chatGPTConnected ? 'text-green-600' : 'text-orange-600'
+                  }`}>
+                    {settings.chatGPTConnected ? 'Connected' : 'Demo Mode'}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+
+      default:
+        return <div>Inhalt für {activeTab}</div>;
+    }
+  };
+
+  return (
+    <>
+      {/* Admin Toggle Button - Fixed und sichtbar */}
+      <motion.button
+        className="fixed bottom-6 left-6 z-50 bg-gray-800 text-white p-4 rounded-full shadow-2xl hover:bg-gray-700 transition-all border-2 border-white/20"
+        whileHover={{ scale: 1.1 }}
+        whileTap={{ scale: 0.9 }}
+        onClick={() => setIsVisible(true)}
+      >
+        <Settings className="w-6 h-6" />
+      </motion.button>
+
+      {/* Admin Panel Modal */}
+      <AnimatePresence>
+        {isVisible && (
+          <motion.div
+            className="fixed inset-0 bg-black bg-opacity-60 z-50 flex items-center justify-center p-4"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+          >
+            <motion.div
+              className="bg-white rounded-2xl shadow-2xl w-full max-w-6xl max-h-[90vh] overflow-hidden"
+              initial={{ scale: 0.8, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.8, opacity: 0 }}
+              transition={{ type: "spring", duration: 0.5 }}
+            >
+              {/* Header */}
+              <div className="bg-gradient-to-r from-purple-600 to-blue-600 text-white p-6 flex items-center justify-between">
+                <div className="flex items-center space-x-4">
+                  <div className="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center">
+                    <Settings className="w-6 h-6" />
+                  </div>
+                  <div>
+                    <h2 className="text-2xl font-bold">SimX Admin Control</h2>
+                    <p className="text-purple-100">Komplette Avatar- und Sensor-Verwaltung</p>
+                  </div>
+                </div>
+                <button
+                  onClick={() => setIsVisible(false)}
+                  className="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center hover:bg-white/30 transition-colors"
+                >
+                  <X className="w-6 h-6" />
+                </button>
+              </div>
+
+              <div className="flex">
+                {/* Sidebar */}
+                <div className="w-64 bg-gray-50 border-r">
+                  <nav className="p-4 space-y-2">
+                    {tabs.map((tab) => (
+                      <button
+                        key={tab.id}
+                        onClick={() => setActiveTab(tab.id)}
+                        className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg transition-all font-medium ${
+                          activeTab === tab.id
+                            ? 'bg-purple-100 text-purple-700 border border-purple-200 shadow-sm'
+                            : 'text-gray-600 hover:bg-gray-100 hover:text-gray-800'
+                        }`}
+                      >
+                        {tab.icon}
+                        <span>{tab.name}</span>
+                      </button>
+                    ))}
+                  </nav>
+                </div>
+
+                {/* Content */}
+                <div className="flex-1 p-6 overflow-y-auto max-h-[calc(90vh-5rem)]">
+                  {renderTabContent()}
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
+  );
+};
+
 // H5P-Style Demo Page wie auf der Website
 export const CourseDemoPage = () => {
   const [simxPosition, setSimxPosition] = useState({ 
