@@ -918,7 +918,7 @@ export const SimXAdminPanel = ({
                   <input
                     type="checkbox"
                     checked={settings.motionSensors}
-                    onChange={(e) => setSettings({...settings, motionSensors: e.target.checked})}
+                    onChange={(e) => updateSettings({...localSettings, motionSensors: e.target.checked})}
                     className="w-6 h-6 text-purple-600 rounded"
                   />
                 </div>
