@@ -1053,8 +1053,8 @@ export const SimXAdminPanel = ({
                 <div>
                   <label className="font-medium text-gray-700 block mb-3">Sprache</label>
                   <select
-                    value={settings.language}
-                    onChange={(e) => setSettings({...settings, language: e.target.value})}
+                    value={localSettings.language}
+                    onChange={(e) => updateSettings({...localSettings, language: e.target.value})}
                     className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
                   >
                     <option value="de-DE">🇩🇪 Deutsch</option>
@@ -1068,8 +1068,8 @@ export const SimXAdminPanel = ({
                   <span className="font-medium text-gray-700">Auto-Start aktivieren</span>
                   <input
                     type="checkbox"
-                    checked={settings.autoStart}
-                    onChange={(e) => setSettings({...settings, autoStart: e.target.checked})}
+                    checked={localSettings.autoStart}
+                    onChange={(e) => updateSettings({...localSettings, autoStart: e.target.checked})}
                     className="w-6 h-6 text-purple-600 rounded"
                   />
                 </div>
