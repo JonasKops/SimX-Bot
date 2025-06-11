@@ -1133,8 +1133,8 @@ export const SimXAdminPanel = ({
                   </div>
                   <input
                     type="checkbox"
-                    checked={settings.autoRespond}
-                    onChange={(e) => setSettings({...settings, autoRespond: e.target.checked})}
+                    checked={localSettings.autoRespond}
+                    onChange={(e) => updateSettings({...localSettings, autoRespond: e.target.checked})}
                     className="w-6 h-6 text-purple-600 rounded"
                   />
                 </div>
